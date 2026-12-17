@@ -14,10 +14,12 @@ class Asset:
     def __init__(self, *sources: str | pygame.Surface) -> None:
         self.angle = 0
         self.size: tuple[int, int] = (0, 0)
-        self._is_dirty = False  # flag for image transformation
 
         self.og_images: list[pygame.Surface] = []
         self.images: list[pygame.Surface] = []
+
+        if not sources:
+            raise ValueError("Asset requires at least one image source.")
 
         for src in sources:
             if isinstance(src, str):
@@ -30,7 +32,6 @@ class Asset:
         self.images = [img.copy() for img in self.og_images]
         self.index = 0
         self.size = self.image.get_size()
-        # self.image = self.original_image
 
     @property
     def image(self) -> pygame.Surface:
