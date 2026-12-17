@@ -11,21 +11,31 @@ from gama.scene import Scene
 from gama.window import Window
 
 class Asset:
-    def __init__(self, source: str | pygame.Surface) -> None:
+    def __init__(self, *sources: str | pygame.Surface) -> None:
         self.angle = 0
         self.size: tuple[int, int] = (0, 0)
         self._is_dirty = False  # flag for image transformation
 
-        if isinstance(source, str):
-            self.original_image = pygame.image.load(Path(source)).convert_alpha()
-        elif isinstance(source, pygame.Surface): # type: ignore
-            self.original_image = source.copy()
-        else:
-            raise RuntimeError("Unsupported source for Asset.")
-    
-        self.size = self.original_image.get_size()
-        self.image = self.original_image
+        self.og_images: list[pygame.Surface] = []
+        self.images: list[pygame.Surface] = []
 
+        for src in sources:
+            if isinstance(src, str):
+                self.og_images.append(pygame.image.load(Path(src)).convert_alpha())
+            elif isinstance(src, pygame.Surface): # type: ignore
+                self.og_images.append(src.copy())
+            else:
+                raise RuntimeError("Unsupported source type for Asset.")
+
+        self.images = [img.copy() for img in self.og_images]
+        self.index = 0
+        self.size = self.image.get_size()
+        # self.image = self.original_image
+
+    @property
+    def image(self) -> pygame.Surface:
+        return self.images[self.index]
+        
     def render(self, window: Window, pos: tuple[int, int]):
         """Renders asset on window. """
         window.blit(self.image, pos)
@@ -39,12 +49,17 @@ class Asset:
         """Resizes asset to new size."""
         self.size = (width, height)
         self._reprocess()
+
+    def set_index(self, new_index: int):
+        """Changes asset's images list index pointer"""
+        self.index = new_index % len(self.og_images)
     
     def _reprocess(self):
-        img = pygame.transform.scale(self.original_image, self.size)
-        if self.angle != 0:
-            img = pygame.transform.rotate(img, self.angle)
-        self.image = img
+        for idx in range(len(self.images)):
+            img = pygame.transform.scale(self.og_images[idx], self.size)
+            if self.angle != 0:
+                img = pygame.transform.rotate(img, self.angle)
+            self.images[idx] = img
 
 class Sprite:
     """Basic class for creating sprites in scene."""
