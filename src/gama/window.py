@@ -5,7 +5,7 @@ Contains `Window` class.
 import pygame
 
 class Window:
-    WINDOW_CAPTION = "{caption} | Powered by Engine"
+    WINDOW_CAPTION = "{caption} | Powered by GamaEngine"
     TEXT_CACHE: dict[tuple[str, str | int, int, str | tuple[int, ...]], pygame.Surface] = {}
 
     def __init__(

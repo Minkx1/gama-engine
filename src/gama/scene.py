@@ -28,7 +28,7 @@ class Scene:
         return cls.open_scene
     
     @classmethod
-    def get_actibe_scene(cls) -> "Scene | None":
+    def get_active_scene(cls) -> "Scene | None":
         return cls.active_scene
 
     class SceneObjectsContext:

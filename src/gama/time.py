@@ -42,7 +42,7 @@ class Time:
 
     def update(self):
         self.actual_fps = self.Clock.get_fps()
-        self.dt = self.Clock.tick_busy_loop(self.fps)
+        self.dt = self.Clock.tick_busy_loop(self.max_fps)
         self.time = pygame.time.get_ticks()
 
         if self.dt <= 0:

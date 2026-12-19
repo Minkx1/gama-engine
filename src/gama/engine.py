@@ -140,7 +140,7 @@ class Engine:
         finally:
             self.on_exit()
             pygame.quit()
-            self.quit(0)
+            sys.exit(exit_code)
 
         return
     
