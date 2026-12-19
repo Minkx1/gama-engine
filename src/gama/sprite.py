@@ -6,8 +6,6 @@ from pathlib import Path
 
 import pygame
 
-from gama.engine import Engine
-from gama.scene import Scene
 from gama.window import Window
 
 class Asset:
@@ -66,6 +64,9 @@ class Sprite:
     """Basic class for creating sprites in scene."""
 
     def __init__(self, asset: Asset) -> None:
+        from gama.engine import Engine
+        from gama.scene import Scene
+
         self.scene = Scene.get_open_scene()
         if not self.scene:
             raise RuntimeError(f"Sprite {self} was initialized out of Scene's content.")
