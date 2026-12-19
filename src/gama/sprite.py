@@ -7,58 +7,27 @@ from pathlib import Path
 import pygame
 
 from gama.window import Window
-
 class Asset:
+    """Stores original images/costumes without sprite state."""
+
     def __init__(self, *sources: str | pygame.Surface) -> None:
-        self.angle = 0
-        self.size: tuple[int, int] = (0, 0)
-
-        self.og_images: list[pygame.Surface] = []
-        self.images: list[pygame.Surface] = []
-
         if not sources:
             raise ValueError("Asset requires at least one image source.")
 
+        self.images: list[pygame.Surface] = []
         for src in sources:
             if isinstance(src, str):
-                self.og_images.append(pygame.image.load(Path(src)).convert_alpha())
-            elif isinstance(src, pygame.Surface): # type: ignore
-                self.og_images.append(src.copy())
+                self.images.append(pygame.image.load(Path(src)).convert_alpha())
+            elif isinstance(src, pygame.Surface):  # type: ignore
+                self.images.append(src.copy())
             else:
                 raise RuntimeError("Unsupported source type for Asset.")
 
-        self.images = [img.copy() for img in self.og_images]
-        self.index = 0
-        self.size = self.image.get_size()
+    def __getitem__(self, idx: int) -> pygame.Surface:
+        return self.images[idx % len(self.images)]
 
-    @property
-    def image(self) -> pygame.Surface:
-        return self.images[self.index]
-        
-    def render(self, window: Window, pos: tuple[int, int]):
-        """Renders asset on window. """
-        window.blit(self.image, pos)
-
-    def rotate(self, angle: float):
-        """Rotates asset by `angle` degrees."""
-        self.angle = self.angle + angle
-        self._reprocess()
-
-    def resize(self, width: int, height: int):
-        """Resizes asset to new size."""
-        self.size = (width, height)
-        self._reprocess()
-
-    def set_index(self, new_index: int):
-        """Changes asset's images list index pointer"""
-        self.index = new_index % len(self.og_images)
-    
-    def _reprocess(self):
-        for idx in range(len(self.images)):
-            img = pygame.transform.scale(self.og_images[idx], self.size)
-            if self.angle != 0:
-                img = pygame.transform.rotate(img, self.angle)
-            self.images[idx] = img
+    def __len__(self) -> int:
+        return len(self.images)
 
 class Sprite:
     """Basic class for creating sprites in scene."""
@@ -72,23 +41,58 @@ class Sprite:
             raise RuntimeError(f"Sprite {self} was initialized out of Scene's content.")
 
         self.window: Window = Engine().window
-        
         self.scene.sprites.append(self)
-        self.asset = asset
 
+        self.asset = asset
         self.pos: tuple[int, int] = (0, 0)
+        self.asset_index: int = 0
+        self.angle: float = 0.0
+        self.size: tuple[int, int] = self.asset[0].get_size()
+
+        self._dirty: bool = True
+        self._image: pygame.Surface = self.asset[0]
+
+    @property
+    def x(self) -> int: return self.pos[0]
+
+    @property
+    def y(self) -> int: return self.pos[1]
+
+    @property
+    def image(self) -> pygame.Surface:
+        if self._dirty:
+            img = self.asset[self.asset_index]
+            if img.get_size() != self.size:
+                img = pygame.transform.scale(img, self.size)
+            if self.angle != 0:
+                img = pygame.transform.rotate(img, self.angle)
+            self._image = img
+            self._dirty = False
+        return self._image
 
     def update(self):
         self.draw()
 
     def draw(self):
-        if self.asset:
-            self.asset.render(self.window, self.get_rect().topleft)
-
+        self.window.blit(self.image, self.get_rect().topleft)
+    
     def get_rect(self) -> pygame.Rect:
-        r = pygame.Rect(0, 0, *self.asset.size)
-        r.center = self.pos
-        return r
+        return self.image.get_rect(center=self.pos)
+
+    def rotate(self, angle: float) -> None:
+        """Rotates sprite by `angle` degrees."""
+        self.angle += angle
+        self._dirty = True
+
+    def resize(self, width: int, height: int) -> None:
+        """Resizes sprite to new size."""
+        self.size = (width, height)
+        self._dirty = True
+
+    def set_index(self, new_index: int) -> None:
+        """Changes current costume/frame index."""
+        self.asset_index = new_index % len(self.asset)
+        self._dirty = True
 
     def goto(self, x: int, y: int):
         """Sets sprite center to location (x, y)"""
@@ -96,4 +100,4 @@ class Sprite:
     
     def move(self, dx: int = 0, dy: int = 0):
         """Changes sprite's center location by (dx, dy)"""
-        self.pos = (self.pos[0] + dx, self.pos[1] + dy)
+        self.pos = (self.x + dx, self.y + dy)
