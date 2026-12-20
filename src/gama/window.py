@@ -9,7 +9,7 @@ class Window:
     WINDOW_CAPTION = "{caption} | Powered by GamaEngine"
     TEXT_CACHE: dict[
         tuple[str, str | int, int, str | tuple[int, ...]], pygame.Surface
-    ] = {}
+    ] = {}  # noqa: RUF012
 
     def __init__(
         self,

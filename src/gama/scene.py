@@ -3,7 +3,6 @@ Conatins Scene class
 """
 
 from collections.abc import Callable
-from typing import Any
 
 
 class Scene:
@@ -41,7 +40,7 @@ class Scene:
             Scene.open_scene = self.scene
             return self
 
-        def __exit__(self, *args: Any):
+        def __exit__(self, *args: object):
             Scene.open_scene = None
 
     class SceneDefineDecorator:
@@ -87,7 +86,7 @@ class Scene:
             for s in self.sprites:
                 s.update()  # type: ignore
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             raise RuntimeError(f"Error occured during scene's entities update: {e}")
 
     def update(self):

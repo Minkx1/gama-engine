@@ -47,4 +47,11 @@ with main_s.content:
     dvd = DVD(gama.Asset("demo/assets/dvd.png"))
 
 
+@main_s.define
+def main_update():
+    main_s.update_all()
+    if app.input.key_pressed(gama.Keys.Q):
+        app.quit()
+
+
 app.run(globals())
