@@ -1,17 +1,31 @@
 """Draw functionality for gama-engine."""
 
+from __future__ import annotations
+
 from collections.abc import Sequence
+from typing import TYPE_CHECKING
+
 import pygame
+
+if TYPE_CHECKING:
+    from .window import Window
 
 # aliases for drawing arguments types
 Point = tuple[float, float]
 Color = tuple[int, int, int] | tuple[int, int, int, int] | str
 RectValue = tuple[float, float, float, float] | pygame.Rect
 
+_window: Window | None = None
+
 
 def _get_surface() -> pygame.Surface:
-    from .engine import Engine
-    return Engine().window.get_surface()
+    global _window
+    if _window is None:
+        from .engine import Engine
+
+        _window = Engine().window
+    return _window.Surface
+
 
 def line(
     start_pos: Point,
@@ -72,4 +86,6 @@ def arc(
     color: Color,
     width: int = 1,
 ) -> pygame.Rect:
-    return pygame.draw.arc(_get_surface(), color, rect_val, start_angle, stop_angle, width)
+    return pygame.draw.arc(
+        _get_surface(), color, rect_val, start_angle, stop_angle, width
+    )
