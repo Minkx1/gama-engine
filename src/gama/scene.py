@@ -59,6 +59,7 @@ class Scene:
         self.id = Scene.scenes_num
         Scene.scenes_num += 1
         Scene.active_scene_id = self.id
+        Scene.active_scene = self
 
         self.sprites: list[object] = []
 

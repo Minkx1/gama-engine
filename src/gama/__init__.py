@@ -10,9 +10,10 @@ def init(
     window_caption: str = "Game",
     max_fps: int = 0,
     window_icon: str | pygame.Surface | None = None,
+    console: bool = True,
 ) -> Engine:
     """Initializes game. Returns gama.Engine object"""
-    return Engine(max_fps, window_size, window_caption, window_icon)
+    return Engine(max_fps, window_size, window_caption, window_icon, console)
 
 
 from . import draw as draw

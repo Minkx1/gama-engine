@@ -41,6 +41,7 @@ class Engine:
         window_size: tuple[int, int] = (500, 500),
         window_caption: str = "Game",
         window_icon: str | pygame.Surface | None = None,
+        console: bool = True,
     ) -> None:
         if self._initialized:
             return
@@ -61,6 +62,13 @@ class Engine:
         self.sound = Sound()
 
         self.scenes: list[Scene] = []
+
+        self.console = None
+
+        if console:
+            from gama.console import Console
+
+            self.console: Console | None = Console(self)
 
     def append_scene(self, scene: Scene) -> None:
         self.scenes.append(scene)
@@ -107,18 +115,20 @@ class Engine:
                     self.quit(0)
                     break
                 else:
-                    exec(cmd, globals)
+                    exec(cmd, globals)  # noqa: S102
             except (KeyboardInterrupt, EOFError):
                 return
 
-            except Exception as e:
+            except Exception as e:  # noqa: BLE001
                 self.log(str(e), "ERROR")
 
-    def run(self, globals_dict: dict[str, Any] = {}) -> None:
+    def run(self, globals_dict: dict[str, Any] | None = None) -> None:
+        """Starts the game. If `globals()` is recieved as an argument(optional), starts REPL for debuging purposes"""
         if globals_dict:
-            threading.Thread(
+            self._repl_thread = threading.Thread(
                 target=self._repl, args=(globals_dict,), name="REPL", daemon=True
-            ).start()  # starting REPL thread
+            )  # starting REPL thread
+            self._repl_thread.start()
 
         exit_code = 0
         try:
@@ -127,6 +137,9 @@ class Engine:
                     if event.type == pygame.QUIT:
                         self.quit(0)
                         break
+
+                    if self.console:
+                        self.console.handle_event(event)
 
                 if not self.running:
                     break
@@ -142,7 +155,7 @@ class Engine:
             self.log("User terminated process.", "WARNING")
             self.quit(0)
 
-        except Exception:
+        except Exception:  # noqa: BLE001
             exit_code = 1
             self.log("Fatal error in main loop:\n" + traceback.format_exc(), "ERROR")
             self.quit(exit_code)
