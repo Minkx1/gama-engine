@@ -4,9 +4,12 @@ Contains `Window` class.
 
 import pygame
 
+
 class Window:
     WINDOW_CAPTION = "{caption} | Powered by GamaEngine"
-    TEXT_CACHE: dict[tuple[str, str | int, int, str | tuple[int, ...]], pygame.Surface] = {}
+    TEXT_CACHE: dict[
+        tuple[str, str | int, int, str | tuple[int, ...]], pygame.Surface
+    ] = {}
 
     def __init__(
         self,
@@ -35,7 +38,10 @@ class Window:
 
     def set_caption(self, caption: str) -> str:
         from gama.engine import Engine
-        format_caption = Window.WINDOW_CAPTION.format(caption=caption, version=Engine().VERSION)
+
+        format_caption = Window.WINDOW_CAPTION.format(
+            caption=caption, version=Engine().VERSION
+        )
         pygame.display.set_caption(format_caption)
 
         return format_caption
@@ -50,13 +56,10 @@ class Window:
         pygame.display.set_icon(icon)
         return icon
 
-    def update(self):  
+    def update(self):
         pygame.display.flip()
         self.Surface.fill("black")
-        
-    def get_surface(self) -> pygame.Surface:
-        return self.Surface
-    
+
     def blit(self, source: pygame.Surface, dest: tuple[int, int]) -> None:
         self.Surface.blit(source, dest)
 
@@ -67,7 +70,7 @@ class Window:
         y: float,
         font: "str | pygame.font.Font" = "TimesNewRoman",
         size: int = 14,
-        color: str| tuple[int, int, int] = "black",
+        color: str | tuple[int, int, int] = "black",
         center: bool = False,
     ) -> pygame.Rect:
         """Render text on screen with caching.
@@ -81,12 +84,12 @@ class Window:
             font_name = id(font)  # Use object id for custom font objects
             font_obj = font
             size = font.get_linesize()
-        
+
         if isinstance(color, str):
             color_tuple = color
         else:
             color_tuple = tuple(color)
-        
+
         # --- CACHING ---
         # Create cache key from text, font, size, and color
         cache_key = (text, font_name, size, color_tuple)
@@ -98,7 +101,6 @@ class Window:
             # Render and cache the text surface
             text_surf = font_obj.render(text, True, color)
             Window.TEXT_CACHE[cache_key] = text_surf
-
 
         rect = text_surf.get_rect()
         pos = (int(x), int(y))

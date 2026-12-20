@@ -74,10 +74,10 @@ class Keys:
     SHIFT = pygame.K_LSHIFT  # alias
     LCTRL = pygame.K_LCTRL
     RCTRL = pygame.K_RCTRL
-    CTRL = pygame.K_LCTRL    # alias
+    CTRL = pygame.K_LCTRL  # alias
     LALT = pygame.K_LALT
     RALT = pygame.K_RALT
-    ALT = pygame.K_LALT      # alias
+    ALT = pygame.K_LALT  # alias
     LMETA = pygame.K_LMETA
     RMETA = pygame.K_RMETA
     LSUPER = pygame.K_LSUPER

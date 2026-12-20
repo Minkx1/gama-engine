@@ -1,4 +1,5 @@
 import random
+
 import gama
 
 SCREEN_W = 960
@@ -16,7 +17,7 @@ app = gama.init(
 )
 
 sc1 = gama.Scene()
-asset = gama.Asset("tests/assets/gamma.png") # 1 asset for bunch of sprites
+asset = gama.Asset("tests/assets/gamma.png")  # 1 asset for bunch of sprites
 
 with sc1.content:
     main = gama.Sprite(asset)

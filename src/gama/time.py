@@ -4,6 +4,7 @@ Contains `Time` class.
 
 import pygame
 
+
 class Time:
     def __init__(self, max_fps: int = 0) -> None:
         self.max_fps = max_fps
@@ -13,7 +14,7 @@ class Time:
         self.time: float = 0
         self.cooldowns: list[Time.TimeCooldown] = []
 
-    def set_max_fps(self, max_fps:int=0):
+    def set_max_fps(self, max_fps: int = 0):
         self.max_fps = max_fps
 
     class TimeCooldown:
@@ -47,4 +48,3 @@ class Time:
 
         if self.dt <= 0:
             self.dt = 0.001
-

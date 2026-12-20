@@ -2,7 +2,8 @@
 Conatins Scene class
 """
 
-from typing import Callable, Any
+from collections.abc import Callable
+from typing import Any
 
 
 class Scene:
@@ -18,6 +19,7 @@ class Scene:
         def main():
             print(f"Hello. I have {len(scene.sprites)} objects.")
     """
+
     open_scene: "None | Scene" = None
     active_scene_id: int = -1
     active_scene: "None | Scene" = None
@@ -26,7 +28,7 @@ class Scene:
     @classmethod
     def get_open_scene(cls) -> "Scene | None":
         return cls.open_scene
-    
+
     @classmethod
     def get_active_scene(cls) -> "Scene | None":
         return cls.active_scene
@@ -55,7 +57,8 @@ class Scene:
 
         Engine().append_scene(self)
 
-        self.id = Scene.scenes_num; Scene.scenes_num += 1
+        self.id = Scene.scenes_num
+        Scene.scenes_num += 1
         Scene.active_scene_id = self.id
 
         self.sprites: list[object] = []
@@ -75,21 +78,21 @@ class Scene:
 
     def pause(self):
         self.paused = True
-    
+
     def unpause(self):
         self.paused = False
 
     def update_all(self):
         try:
             for s in self.sprites:
-                s.update() # type: ignore
+                s.update()  # type: ignore
 
         except Exception as e:
             raise RuntimeError(f"Error occured during scene's entities update: {e}")
 
     def update(self):
-        if self.is_active(): # only update if scene is active
+        if self.is_active():  # only update if scene is active
             self.user_define()
-    
+
     def clear(self):
         self.sprites.clear()

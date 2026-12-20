@@ -3,12 +3,12 @@ GamaEngine main Engine
 """
 
 import sys
-import pygame
 import threading
 import traceback
-
-from typing import Any, Literal
 from datetime import datetime
+from typing import Any, Literal
+
+import pygame
 
 from gama.scene import Scene
 
@@ -30,25 +30,30 @@ class Engine:
     #     else:
     #         return i
 
-    def __new__(cls, *args, **kwargs): # type: ignore
+    def __new__(cls, *args, **kwargs):  # type: ignore
         if cls._instance is None:
             cls._instance = super().__new__(cls)
         return cls._instance
 
-    def __init__(self, max_fps: int = 0, window_size: tuple[int, int] = (500, 500), window_caption: str = "Game", window_icon: str | pygame.Surface | None = None) -> None:
+    def __init__(
+        self,
+        max_fps: int = 0,
+        window_size: tuple[int, int] = (500, 500),
+        window_caption: str = "Game",
+        window_icon: str | pygame.Surface | None = None,
+    ) -> None:
         if self._initialized:
             return
         self._initialized = True
-
 
         pygame.init()
         self.running = True
         # self.events:dict[str, list[Callable]] = {}
 
-        from gama.window import Window
         from gama.input import Input
         from gama.sound import Sound
         from gama.time import Time
+        from gama.window import Window
 
         self.time = Time(max_fps)
         self.window = Window(window_size, window_caption, window_icon)
@@ -75,19 +80,22 @@ class Engine:
 
         formated_msg = f"[{time_str}][{level}]{msg}"
         sys.stdout.write(f"\r\033[K{color}[{time_str}][{level}]\033[0m {msg}\n")
-        
+
         if threading.current_thread().name != "REPL":
             sys.stdout.write(">>> ")
-        
+
         sys.stdout.flush()
-        
+
         return formated_msg
 
     def quit(self, exit_code: int = 0) -> None:
-        if not self.running: return 
-        if exit_code == 0: lvl = "SUCCESS"
-        else: lvl = "INFO"
-        self.log(f"[CORE]: Quitting...", lvl)
+        if not self.running:
+            return
+        if exit_code == 0:
+            lvl = "SUCCESS"
+        else:
+            lvl = "INFO"
+        self.log("[CORE]: Quitting...", lvl)
         self.running = False
 
     def _repl(self, globals: dict[str, Any]) -> None:
@@ -108,7 +116,9 @@ class Engine:
 
     def run(self, globals_dict: dict[str, Any] = {}) -> None:
         if globals_dict:
-            threading.Thread(target=self._repl, args=(globals_dict,), name="REPL", daemon=True).start() # starting REPL thread
+            threading.Thread(
+                target=self._repl, args=(globals_dict,), name="REPL", daemon=True
+            ).start()  # starting REPL thread
 
         exit_code = 0
         try:
@@ -118,7 +128,7 @@ class Engine:
                         self.quit(0)
                         break
 
-                if not self.running: 
+                if not self.running:
                     break
 
                 self.window.update()
@@ -136,14 +146,11 @@ class Engine:
             exit_code = 1
             self.log("Fatal error in main loop:\n" + traceback.format_exc(), "ERROR")
             self.quit(exit_code)
-            
+
         finally:
             self.on_exit()
             pygame.quit()
             sys.exit(exit_code)
 
-        return
-    
     def on_exit(self):
         """Method that will be called on game exit. You can override it to save data, make some actions or just print something."""
-        pass
